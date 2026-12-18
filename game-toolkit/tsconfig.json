@@ -1,0 +1,23 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"lib": [ "ES2023", "DOM", "DOM.Iterable" ],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"strict": true,
+		"noEmit": true,
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": false,
+		"noFallthroughCasesInSwitch": true,
+		"skipLibCheck": true,
+		"resolveJsonModule": true,
+		"allowImportingTsExtensions": true,
+		"types": [ "vite/client", "node" ],
+		"paths": {
+			"@gtk/*": [ "./src/*/index.ts" ]
+		}
+	},
+	"include": [ "src", "games", "server", "tests", "scripts", "*.ts" ]
+}
