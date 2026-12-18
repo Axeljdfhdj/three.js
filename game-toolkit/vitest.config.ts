@@ -8,7 +8,7 @@ export default defineConfig( {
 		alias: [ { find: /^@gtk\/(.+)$/, replacement: `${src}$1/index.ts` } ]
 	},
 	test: {
-		include: [ 'tests/unit/**/*.test.ts' ],
+		include: [ 'tests/unit/**/*.test.ts', 'games/*/tests/**/*.test.ts' ],
 		environment: 'node',
 		testTimeout: 20000,
 		hookTimeout: 20000

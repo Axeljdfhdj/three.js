@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+	<meta name="theme-color" content="#05060c" />
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="mobile-web-app-capable" content="yes" />
+	<title>Midnight Drive</title>
+	<meta name="claude:search" content="Midnight Drive, a playable 3D open-world night driving game in the browser: cruise a neon city with skyscrapers, a highway ring, a tunnel and bridges, weave through AI traffic that stops at traffic lights, drift for cash, race AI opponents, run time trials and drift challenges, then buy and tune five cars with paint, rims and underglow in the garage. Keyboard, gamepad and iPhone/Android touch controls." />
+	<style>
+		html, body { margin: 0; height: 100%; overflow: hidden; background: #05060c; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+		#app { position: fixed; inset: 0; touch-action: none; }
+		#boot-error { position: fixed; inset: 0; display: none; place-items: center; color: #fff; font: 15px system-ui, sans-serif; text-align: center; padding: 24px; background: #05060c; }
+	</style>
+</head>
+<body>
+	<div id="app"></div>
+	<div id="boot-error"></div>
+	<script type="module" src="./main.ts"></script>
+</body>
+</html>

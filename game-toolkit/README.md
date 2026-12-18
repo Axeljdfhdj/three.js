@@ -26,6 +26,7 @@ the surrounding three.js repository is not modified):
 ```bash
 npm install
 npm run dev                              # systems demo (games/demo)
+npm run game -- dev midnight-drive       # Midnight Drive, a full open-world driving game (games/midnight-drive)
 npm run new-game -- my-game "My Game"    # start a new game from the template
 npm run game -- dev my-game
 npm run server                           # multiplayer server for the demo
