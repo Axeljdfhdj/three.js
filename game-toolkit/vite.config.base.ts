@@ -18,6 +18,8 @@ export function createGameConfig( gameDir: string, overrides: UserConfig = {} ):
 		root: gameDir,
 		base: './',
 		publicDir: path.join( gameDir, 'public' ),
+		// 3D formats Vite does not know by default: allows `import url from './model.glb'` (and `?inline`).
+		assetsInclude: [ '**/*.glb', '**/*.gltf', '**/*.hdr', '**/*.ktx2' ],
 		resolve: {
 			alias: [
 				{ find: /^@gtk\/(.+)$/, replacement: path.join( toolkitRoot, 'src/$1/index.ts' ) }

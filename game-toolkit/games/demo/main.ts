@@ -79,7 +79,7 @@ async function main(): Promise<void> {
 	// ------------------------------------------------------------ heavy async setup (WASM + assets in parallel)
 	const assets = new AssetManager();
 	loading.setProgress( 0.05, 'Loading physics, navigation and models…' );
-	const [ physics, nav, gltf ] = await Promise.all( [ PhysicsWorld.create(), NavigationSystem.create(), assets.loadGLTF( 'models/RobotExpressive.glb' ) ] );
+	const [ physics, nav, gltf ] = await Promise.all( [ PhysicsWorld.create(), NavigationSystem.create(), loadRobot( assets ) ] );
 	await game.addSystem( physics );
 	await game.addSystem( nav );
 	loading.setProgress( 0.35, 'Generating island…' );
@@ -588,6 +588,11 @@ class ControlsScreen extends Screen {
 }
 
 const pct = ( v: number ) => `${Math.round( v * 100 )}%`;
+/**
+ * The robot is bundled as a lazily loaded base64 chunk instead of a separate .glb file, so the
+ * demo also runs on static hosts that only serve web file types (e.g. Claude artifacts).
+ */
+const loadRobot = async ( assets: AssetManager ) => assets.parseGLTF( ( await import( './assets/RobotExpressive.glb?inline' ) ).default );
 const nextFrame = () => new Promise<void>( ( r ) => requestAnimationFrame( () => r() ) );
 
 main().catch( ( e ) => {

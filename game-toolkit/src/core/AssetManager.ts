@@ -89,6 +89,26 @@ export class AssetManager {
 
 	}
 
+	/**
+	 * Parse a glTF / GLB that is already in memory: an ArrayBuffer, or a base64 `data:` URL such as
+	 * Vite's `import url from './model.glb?inline'`. Useful on hosts that cannot serve .glb files.
+	 * `path` is the base for any external resources the file references.
+	 */
+	parseGLTF( data: ArrayBuffer | string, path = '' ): Promise<GLTF> {
+
+		if ( typeof data === 'string' ) {
+
+			const bytes = atob( data.slice( data.indexOf( ',' ) + 1 ) );
+			const buffer = new Uint8Array( bytes.length );
+			for ( let i = 0; i < bytes.length; i ++ ) buffer[ i ] = bytes.charCodeAt( i );
+			data = buffer.buffer;
+
+		}
+
+		return this.gltfLoader.parseAsync( data, path );
+
+	}
+
 	/** Returns a deep clone of the glTF scene that is safe for SkinnedMesh (uses SkeletonUtils). */
 	async getModelClone( url: string ) {
 

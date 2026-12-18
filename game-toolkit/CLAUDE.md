@@ -70,6 +70,10 @@ deprecated `THREE.Clock`).
   decoders automatically, so no manual decoder hosting is needed.
 * Keep chunk groups in `vite.config.base.ts` in sync if you add a big dependency. The `runtime` group
   (Vite's preload helper) must stay separate, or the entry chunk ends up statically importing a lazy chunk.
+* `.glb`, `.gltf`, `.hdr` and `.ktx2` are registered as Vite assets, so `import url from './robot.glb'` works,
+  and `?inline` turns a model into a base64 string for `assets.parseGLTF( url )`. Use that on hosts that only
+  serve web file types: Claude artifacts refuse `.glb` files, which is why the demo inlines its robot
+  in a lazily loaded chunk.
 
 ## Core concepts
 
@@ -102,7 +106,7 @@ game.start();
   that must animate while paused.
 * `game.setPixelRatioScale( s )` for resolution scaling; `game.renderFn` can be replaced (PostProcessing does).
 * Helpers in `@gtk/core`: `EventBus<Events>` (typed `on/once/off/emit`), `AssetManager` (`loadGLTF`,
-  `getModelClone`, `loadTexture`, `loadAudioBuffer`, progress events, caching), `disposeObject3D`,
+  `parseGLTF` (ArrayBuffer or base64 `data:` URL), `getModelClone`, `loadTexture`, `loadAudioBuffer`, progress events, caching), `disposeObject3D`,
   math (`damp`, `dampVector3`, `dampAngle`, `wrapAngle`, `lerpAngle`, `remap`, `smoothstep`).
 
 ### Conventions (important — many bugs came from these)
@@ -386,7 +390,9 @@ remotes.upsert( id, player ); remotes.update();                 // ~100 ms inter
 ## Making a new game — checklist
 
 1. `npm run new-game -- name "Title"`; put static assets (glb, textures, audio) in `games/name/public/`
-   and load them with relative URLs (`'models/x.glb'`).
+   and load them with relative URLs (`'models/x.glb'`). To host the build as a Claude artifact, inline
+   models instead (see "Modularity and bundle size"), leave out the unused Draco/KTX2 decoder files and
+   `.map` files, and expect no multiplayer (the artifact sandbox blocks WebSocket connections).
 2. Create the `Game`, then add systems in any order (priorities decide execution order). Await the
    WASM systems behind a `LoadingScreen`.
 3. Put game rules in one or more `System` objects (priority ≈ 700) rather than in `requestAnimationFrame`.
