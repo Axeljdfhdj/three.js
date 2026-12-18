@@ -65,10 +65,12 @@ export class SnapshotBuffer<T extends Record<string, number | string | boolean>>
 		const a = buf[ 0 ], b = buf[ 1 ];
 		if ( time <= b.time ) return this.mix( a.state, b.state, ( time - a.time ) / ( b.time - a.time || 1 ) );
 
-		// Past the newest snapshot: extrapolate briefly along the last segment.
-		const over = Math.min( time - b.time, this.maxExtrapolation );
-		const t = 1 + over / ( b.time - a.time || 1 );
-		return this.mix( a.state, b.state, t );
+		// Past the newest snapshot: extrapolate briefly along the last segment. Snapshots that
+		// arrived in a burst (tiny time gap) give no usable velocity, so hold the last state.
+		const seg = b.time - a.time;
+		if ( seg < 0.02 ) return { ...b.state };
+		const over = Math.min( time - b.time, this.maxExtrapolation, seg );
+		return this.mix( a.state, b.state, 1 + over / seg );
 
 	}
 

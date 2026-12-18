@@ -37,6 +37,8 @@ export class UIManager implements System {
 	private screensLayer: HTMLDivElement;
 	private focusIndex = 0;
 	private game?: Game;
+	private lastTime = 0;
+	private savedFocus = new WeakMap<Screen, number>();
 	private navCooldown = 0;
 	/** Ignore navigation on the frame a screen opens (the key that opened it is still "pressed"). */
 	private skipInput = false;
@@ -89,6 +91,7 @@ export class UIManager implements System {
 			if ( nav ) this.setFocus( screen.focusables().indexOf( nav ) );
 
 		} );
+		if ( this.top ) this.savedFocus.set( this.top, this.focusIndex );
 		this.top?.el.style.setProperty( 'pointer-events', 'none' );
 		this.stack.push( screen );
 		this.screensLayer.append( screen.el );
@@ -116,8 +119,10 @@ export class UIManager implements System {
 		gsap.to( el, { opacity: 0, duration: this.transition * 0.8, ease: 'power1.in', onComplete: () => el.remove() } );
 		el.style.pointerEvents = 'none';
 		this.top?.el.style.removeProperty( 'pointer-events' );
-		this.focusIndex = 0;
-		if ( this.top ) this.setFocus( 0 );
+		// Return focus to the item that opened the closed screen (e.g. "Settings").
+		const restore = this.top ? this.savedFocus.get( this.top ) ?? 0 : 0;
+		this.focusIndex = restore;
+		if ( this.top ) this.setFocus( restore );
 		this.skipInput = true;
 		this.syncState();
 
@@ -185,8 +190,11 @@ export class UIManager implements System {
 	update( dt: number ): void {
 
 		const top = this.top;
-		// UI must animate while the game is paused, so use real time.
-		const realDt = dt > 0 ? dt : 1 / 60;
+		// Menus run while the game is paused (dt = 0) and at any frame rate: use wall-clock time.
+		void dt;
+		const now = performance.now();
+		const realDt = this.lastTime ? Math.min( 0.1, ( now - this.lastTime ) / 1000 ) : 1 / 60;
+		this.lastTime = now;
 		top?.update?.( realDt );
 		if ( this.skipInput ) {
 

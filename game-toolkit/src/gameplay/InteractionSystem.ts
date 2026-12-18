@@ -47,12 +47,15 @@ export class InteractionSystem implements System {
 	readonly events = new EventBus<InteractionEvents>();
 	readonly items = new Set<Interactable>();
 	focused: Interactable | null = null;
+	/** Switch at runtime, e.g. 'look' in first person and 'nearest' in third person. */
+	mode: 'look' | 'nearest';
 	private camera!: Camera;
 	private options: InteractionOptions;
 
 	constructor( options: InteractionOptions ) {
 
 		this.options = options;
+		this.mode = options.mode ?? 'nearest';
 
 	}
 
@@ -98,7 +101,7 @@ export class InteractionSystem implements System {
 		const origin = this.options.origin();
 		let best: Interactable | null = null;
 
-		if ( ( this.options.mode ?? 'nearest' ) === 'look' ) {
+		if ( this.mode === 'look' ) {
 
 			_ray.setFromCamera( _center, this.camera );
 			const objects = [ ...this.items ].filter( ( i ) => i.enabled !== false ).map( ( i ) => i.object );

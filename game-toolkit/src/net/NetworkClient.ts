@@ -67,10 +67,11 @@ export class NetworkClient {
 		const url = options.url.replace( /^ws/, 'http' );
 		this.client = new this.sdk.Client( url );
 		const timeout = options.timeout ?? 5000;
-		this.room = await Promise.race( [
-			this.client.joinOrCreate( options.room ?? 'game', options.options ?? {} ),
-			new Promise<never>( ( _, reject ) => setTimeout( () => reject( new Error( `Connection to ${options.url} timed out` ) ), timeout ) )
-		] );
+		const timedOut = new Promise<never>( ( _, reject ) => setTimeout( () => reject( new Error( `Connection to ${options.url} timed out` ) ), timeout ) );
+		this.room = await Promise.race( [ this.client.joinOrCreate( options.room ?? 'game', options.options ?? {} ), timedOut ] );
+		// joinOrCreate resolves before the first full state arrives (it is a separate message):
+		// wait for it so `state` is complete when connect() returns.
+		await Promise.race( [ new Promise<void>( ( resolve ) => this.room.onStateChange.once( () => resolve() ) ), timedOut ] );
 		this.sessionId = this.room.sessionId;
 		this.bind();
 		this.events.emit( 'joined', { sessionId: this.sessionId } );
@@ -86,17 +87,30 @@ export class NetworkClient {
 			onChange( instance: unknown, cb: () => void ): () => void;
 		};
 
+		// Callbacks fire synchronously for entities already in the room, i.e. before
+		// `await connect()` returns. Queue those (in order) and flush on the next task so
+		// listeners attached right after connecting still receive every player / item.
+		let queue: ( () => void )[] | null = [];
+		const emit = ( fn: () => void ) => queue ? queue.push( fn ) : fn();
+		setTimeout( () => {
+
+			const q = queue!;
+			queue = null;
+			for ( const fn of q ) fn();
+
+		}, 0 );
+
 		$.onAdd( 'players', ( p, sessionId ) => {
 
 			const player = p as NetPlayer;
 			const isLocal = sessionId === this.sessionId;
-			this.events.emit( 'playerAdded', { sessionId, player, isLocal } );
-			$.onChange( player, () => this.events.emit( 'playerChanged', { sessionId, player, isLocal } ) );
+			emit( () => this.events.emit( 'playerAdded', { sessionId, player, isLocal } ) );
+			$.onChange( player, () => emit( () => this.events.emit( 'playerChanged', { sessionId, player, isLocal } ) ) );
 
 		} );
-		$.onRemove( 'players', ( _p, sessionId ) => this.events.emit( 'playerRemoved', { sessionId } ) );
-		$.onAdd( 'items', ( item, id ) => this.events.emit( 'itemAdded', { id, item: item as NetItem } ) );
-		$.onRemove( 'items', ( _item, id ) => this.events.emit( 'itemRemoved', { id } ) );
+		$.onRemove( 'players', ( _p, sessionId ) => emit( () => this.events.emit( 'playerRemoved', { sessionId } ) ) );
+		$.onAdd( 'items', ( item, id ) => emit( () => this.events.emit( 'itemAdded', { id, item: item as NetItem } ) ) );
+		$.onRemove( 'items', ( _item, id ) => emit( () => this.events.emit( 'itemRemoved', { id } ) ) );
 
 		room.onMessage( Msg.Pong, ( payload: { t: number } ) => {
 

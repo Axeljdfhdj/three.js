@@ -56,7 +56,7 @@ export type SettingField<T> =
 /** Auto-generated settings form bound to a {@link Settings} store. Changes apply live. */
 export class SettingsScreen<T extends Record<string, number | boolean | string>> extends Screen {
 
-	constructor( public settings: Settings<T>, public fields: SettingField<T>[], public title = 'Settings' ) {
+	constructor( public settings: Settings<Record<string, number | boolean | string>, T>, public fields: SettingField<T>[], public title = 'Settings' ) {
 
 		super();
 

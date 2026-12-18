@@ -36,6 +36,8 @@ export interface NPCEvents {
 
 const _a = new ThreeVector3();
 const _b = new ThreeVector3();
+const _to = new ThreeVector3();
+const _fwd = new Vector3();
 
 /**
  * A Yuka `Vehicle` with batteries included: a state machine (`brain`), vision cone with
@@ -229,13 +231,14 @@ export class NPC extends Vehicle {
 
 		const eye = this.getPosition( _a );
 		eye.y += this.eyeHeight;
-		const to = _b.copy( point ).sub( eye );
+		// Separate scratch: callers may pass `_b` itself as `point`.
+		const to = _to.copy( point ).sub( eye );
 		const dist = to.length();
 		if ( dist > this.viewDistance ) return false;
 		if ( dist > 1.5 ) {
 
 			// Forward = local +Z rotated by the entity's rotation.
-			const fwd = new Vector3( 0, 0, 1 ).applyRotation( this.rotation );
+			const fwd = _fwd.set( 0, 0, 1 ).applyRotation( this.rotation );
 			const cos = ( fwd.x * to.x + fwd.z * to.z ) / ( Math.hypot( fwd.x, fwd.z ) * Math.hypot( to.x, to.z ) || 1 );
 			if ( cos < Math.cos( this.fieldOfView / 2 ) ) return false;
 
@@ -314,7 +317,7 @@ export class NPC extends Vehicle {
 
 			this.object.position.set( this.position.x, this.position.y, this.position.z );
 			// Yaw only, so models never tilt.
-			const fwd = new Vector3( 0, 0, 1 ).applyRotation( this.rotation );
+			const fwd = _fwd.set( 0, 0, 1 ).applyRotation( this.rotation );
 			this.object.rotation.set( 0, Math.atan2( fwd.x, fwd.z ) + this.modelYawOffset, 0 );
 
 		}

@@ -33,21 +33,26 @@ export function createGameConfig( gameDir: string, overrides: UserConfig = {} ):
 			emptyOutDir: true,
 			target: 'es2022',
 			sourcemap: true,
-			chunkSizeWarningLimit: 2500,
-			rollupOptions: {
+			// rapier3d-compat inlines its wasm as base64 (~4.3 MB, ~1.7 MB gzipped), loaded on demand.
+			chunkSizeWarningLimit: 4500,
+			rolldownOptions: {
 				output: {
-					manualChunks( id: string ) {
-
-						if ( ! id.includes( 'node_modules' ) ) return undefined;
-						if ( id.includes( '@dimforge' ) ) return 'vendor-rapier';
-						if ( id.includes( 'recast-navigation' ) ) return 'vendor-recast';
-						if ( id.includes( 'colyseus' ) || id.includes( 'msgpackr' ) ) return 'vendor-colyseus';
-						if ( id.includes( 'howler' ) ) return 'vendor-howler';
-						if ( id.includes( 'yuka' ) ) return 'vendor-yuka';
-						if ( id.includes( 'gsap' ) ) return 'vendor-gsap';
-						if ( id.includes( 'three' ) ) return 'vendor-three';
-						return undefined;
-
+					// One chunk per heavy library. Rapier, Recast and Colyseus are only reached through
+					// dynamic import() in the toolkit, so they download when a game first needs them.
+					// three's addons are not grouped: lazily imported loaders stay on-demand chunks.
+					codeSplitting: {
+						groups: [
+							// Keep Vite's preload helper out of vendor chunks, otherwise the entry would
+							// statically import (and preload) whichever lazy library it landed in.
+							{ name: 'runtime', test: /preload-helper/, priority: 30 },
+							{ name: 'vendor-rapier', test: /node_modules[\\/]@dimforge[\\/]/, priority: 10 },
+							{ name: 'vendor-recast', test: /node_modules[\\/](@recast-navigation|recast-navigation)[\\/]/, priority: 10 },
+							{ name: 'vendor-colyseus', test: /node_modules[\\/](@colyseus|msgpackr|ws)[\\/]/, priority: 10 },
+							{ name: 'vendor-howler', test: /node_modules[\\/]howler[\\/]/, priority: 10 },
+							{ name: 'vendor-yuka', test: /node_modules[\\/]yuka[\\/]/, priority: 10 },
+							{ name: 'vendor-gsap', test: /node_modules[\\/]gsap[\\/]/, priority: 10 },
+							{ name: 'vendor-three', test: /node_modules[\\/]three[\\/]build[\\/]/, priority: 20 }
+						]
 					}
 				}
 			}

@@ -38,24 +38,25 @@ export class AssetManager {
 	}
 
 	/**
-	 * Enable Draco-compressed meshes. `decoderPath` must serve the files from
-	 * `three/examples/jsm/libs/draco/` (copy them into your game's `public/` folder).
-	 * The loader is imported lazily so games without Draco do not pay for it.
+	 * Enable Draco-compressed meshes. The loader is imported lazily so games without Draco do
+	 * not pay for it. Since three r18x the decoder files are located with `import.meta.url`,
+	 * so Vite bundles them automatically; pass `decoderPath` only to serve them yourself.
 	 */
-	async enableDraco( decoderPath: string ): Promise<void> {
+	async enableDraco( decoderPath?: string ): Promise<void> {
 
 		const { DRACOLoader } = await import( 'three/addons/loaders/DRACOLoader.js' );
 		const draco = new DRACOLoader( this.manager );
-		draco.setDecoderPath( decoderPath );
+		if ( decoderPath ) draco.setDecoderPath( decoderPath );
 		this.gltfLoader.setDRACOLoader( draco );
 
 	}
 
-	/** Enable KTX2/Basis textures. `transcoderPath` serves `three/examples/jsm/libs/basis/`. */
-	async enableKTX2( transcoderPath: string, renderer: WebGLRenderer ): Promise<void> {
+	/** Enable KTX2/Basis textures (lazy). `transcoderPath` is optional, as for Draco. */
+	async enableKTX2( renderer: WebGLRenderer, transcoderPath?: string ): Promise<void> {
 
 		const { KTX2Loader } = await import( 'three/addons/loaders/KTX2Loader.js' );
-		const ktx2 = new KTX2Loader( this.manager ).setTranscoderPath( transcoderPath ).detectSupport( renderer );
+		const ktx2 = new KTX2Loader( this.manager ).detectSupport( renderer );
+		if ( transcoderPath ) ktx2.setTranscoderPath( transcoderPath );
 		this.gltfLoader.setKTX2Loader( ktx2 );
 
 	}
@@ -92,7 +93,11 @@ export class AssetManager {
 	async getModelClone( url: string ) {
 
 		const gltf = await this.loadGLTF( url );
-		return { scene: cloneSkinned( gltf.scene ), animations: gltf.animations };
+		const scene = cloneSkinned( gltf.scene );
+		// Bones of a fresh clone have stale world matrices; skinned bounding boxes (and thus
+		// Box3.setFromObject / frustum culling) would be wildly off until the first render.
+		scene.updateMatrixWorld( true );
+		return { scene, animations: gltf.animations };
 
 	}
 

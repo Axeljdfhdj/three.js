@@ -187,13 +187,16 @@ export function createForceFieldMaterial( options: ForceFieldOptions = {} ): Sha
 
 /**
  * Adds wind sway to a MeshStandard/Lambert/Phong material (works with InstancedMesh).
- * Vertices sway proportionally to their local height, so pivot vegetation at its base.
+ * Vertices sway quadratically with their local height (pivot vegetation at its base):
+ * `strength` is the approximate sway in meters at local height `height` (default 1 m),
+ * so set `height` to the size of the asset (e.g. 5 for trees, 0.5 for grass).
  */
-export function addWindSway( material: Material, options: { strength?: number; frequency?: number } = {} ): Material {
+export function addWindSway( material: Material, options: { strength?: number; frequency?: number; height?: number } = {} ): Material {
 
 	const strength = options.strength ?? 0.12;
 	const frequency = options.frequency ?? 1.6;
-	patchMaterial( material, `wind${strength}-${frequency}`, ( shader ) => {
+	const height = Math.max( 1e-3, options.height ?? 1 );
+	patchMaterial( material, `wind${strength}-${frequency}-${height}`, ( shader ) => {
 
 		shader.uniforms.uTime = globalUniforms.uTime;
 		shader.vertexShader = shader.vertexShader
@@ -206,7 +209,7 @@ export function addWindSway( material: Material, options: { strength?: number; f
 						basePos = instanceMatrix[ 3 ].xyz;
 					#endif
 					basePos = ( modelMatrix * vec4( basePos, 1.0 ) ).xyz;
-					float h = max( position.y, 0.0 );
+					float h = max( position.y, 0.0 ) / ${height.toFixed( 3 )};
 					float phase = uTime * ${frequency.toFixed( 3 )} + basePos.x * 0.35 + basePos.z * 0.27;
 					float sway = ( sin( phase ) + 0.4 * sin( phase * 2.3 ) ) * ${strength.toFixed( 3 )} * h * h;
 					transformed.x += sway;

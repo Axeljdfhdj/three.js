@@ -83,6 +83,19 @@ describe( 'SnapshotBuffer', () => {
 
 	} );
 
+	it( 'does not explode when snapshots arrive in a burst', () => {
+
+		const buf = new SnapshotBuffer<{ x: number }>();
+		buf.push( 1.0, { x: 0 } );
+		buf.push( 1.0005, { x: 0.3 } ); // two packets processed in the same millisecond
+		expect( buf.sample( 1.2 )!.x ).toBeCloseTo( 0.3 );
+		const b2 = new SnapshotBuffer<{ x: number }>( { maxExtrapolation: 1 } );
+		b2.push( 1.0, { x: 0 } );
+		b2.push( 1.05, { x: 1 } );
+		expect( b2.sample( 3 )!.x ).toBeCloseTo( 2 ); // at most one segment ahead
+
+	} );
+
 } );
 
 describe( 'perf', () => {

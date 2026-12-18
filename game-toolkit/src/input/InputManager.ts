@@ -52,6 +52,8 @@ export class InputManager {
 	private keys = new Set<string>();
 	private mouseButtons = new Set<number>();
 	private virtualButtons = new Set<string>();
+	/** Bindings pressed since the last update(): a tap shorter than one frame still registers. */
+	private tapped = new Set<string>();
 	private virtualAxes = new Map<string, number>();
 	private padButtons: number[] = [];
 	private padAxes: number[] = [];
@@ -127,6 +129,7 @@ export class InputManager {
 
 		this.keys.clear();
 		this.mouseButtons.clear();
+		this.tapped.clear();
 
 	};
 
@@ -172,14 +175,24 @@ export class InputManager {
 	setKey( code: string, down: boolean ): void {
 
 		if ( down ) this.keys.add( code ); else this.keys.delete( code );
-		if ( down ) this.setDevice( 'keyboard' );
+		if ( down ) {
+
+			this.tapped.add( `Key:${code}` );
+			this.setDevice( 'keyboard' );
+
+		}
 
 	}
 
 	setMouseButton( button: number, down: boolean ): void {
 
 		if ( down ) this.mouseButtons.add( button ); else this.mouseButtons.delete( button );
-		if ( down ) this.setDevice( 'keyboard' );
+		if ( down ) {
+
+			this.tapped.add( `Mouse:${button}` );
+			this.setDevice( 'keyboard' );
+
+		}
 
 	}
 
@@ -193,7 +206,12 @@ export class InputManager {
 	setVirtualButton( id: string, down: boolean ): void {
 
 		if ( down ) this.virtualButtons.add( id ); else this.virtualButtons.delete( id );
-		if ( down ) this.setDevice( 'touch' );
+		if ( down ) {
+
+			this.tapped.add( `Touch:${id}` );
+			this.setDevice( 'touch' );
+
+		}
 
 	}
 
@@ -240,6 +258,8 @@ export class InputManager {
 			if ( down !== ( this.previous.get( action ) ?? false ) ) this.events.emit( 'action', { action, pressed: down } );
 
 		}
+
+		this.tapped.clear();
 
 	}
 
@@ -302,10 +322,10 @@ export class InputManager {
 		const value = binding.slice( sep + 1 );
 		switch ( kind ) {
 
-			case 'Key': return this.keys.has( value );
-			case 'Mouse': return this.mouseButtons.has( Number( value ) );
+			case 'Key': return this.keys.has( value ) || this.tapped.has( binding );
+			case 'Mouse': return this.mouseButtons.has( Number( value ) ) || this.tapped.has( binding );
 			case 'Pad': return ( this.padButtons[ Number( value ) ] ?? 0 ) > 0.5;
-			case 'Touch': return this.virtualButtons.has( value );
+			case 'Touch': return this.virtualButtons.has( value ) || this.tapped.has( binding );
 			case 'PadAxis': {
 
 				const dir = value.endsWith( '-' ) ? - 1 : 1;

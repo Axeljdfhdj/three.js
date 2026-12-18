@@ -109,7 +109,7 @@ export class TouchControls {
 		b.addEventListener( 'pointerdown', ( e ) => {
 
 			e.stopPropagation();
-			b.setPointerCapture( e.pointerId );
+			capture( b, e.pointerId );
 			this.input.setVirtualButton( def.id, true );
 			b.style.background = 'rgba(120,160,255,.6)';
 
@@ -145,7 +145,7 @@ export class TouchControls {
 
 	private onDown = ( e: PointerEvent ) => {
 
-		this.root.setPointerCapture( e.pointerId );
+		capture( this.root, e.pointerId );
 		if ( e.clientX < window.innerWidth * 0.45 && this.stickPointer < 0 ) {
 
 			this.stickPointer = e.pointerId;
@@ -219,5 +219,16 @@ function el( tag: string, className?: string ): HTMLDivElement {
 	const e = document.createElement( tag ) as HTMLDivElement;
 	if ( className ) e.className = className;
 	return e;
+
+}
+
+/** Pointer capture is best-effort: it throws for pointers the browser no longer tracks. */
+function capture( element: Element, pointerId: number ): void {
+
+	try {
+
+		element.setPointerCapture( pointerId );
+
+	} catch { /* ignore */ }
 
 }

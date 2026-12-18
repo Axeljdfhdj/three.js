@@ -25,12 +25,16 @@ describe( 'Colyseus room + NetworkClient', () => {
 
 	let server: Awaited<ReturnType<typeof startServer>>;
 	let a: NetworkClient, b: NetworkClient;
+	const bAdded: string[] = [], bItems: string[] = [];
 
 	beforeAll( async () => {
 
 		server = await startServer( PORT, { items: [ { id: 'gem', kind: 'crystal', x: 2, y: 0, z: 0 } ], respawnSeconds: 0.3 } );
 		a = await NetworkClient.connect( { url: `ws://localhost:${PORT}`, options: { name: 'Alice' } } );
 		b = await NetworkClient.connect( { url: `ws://localhost:${PORT}`, options: { name: 'Bob', x: 8 } } );
+		// subscribing after connect() must still report entities that were already in the room
+		b.events.on( 'playerAdded', ( e ) => bAdded.push( e.sessionId ) );
+		b.events.on( 'itemAdded', ( e ) => bItems.push( e.id ) );
 
 	} );
 
@@ -45,6 +49,8 @@ describe( 'Colyseus room + NetworkClient', () => {
 	it( 'both clients join the same room and see each other', async () => {
 
 		await until( () => a.state.players.size === 2 && b.state.players.size === 2 );
+		expect( bAdded.sort() ).toEqual( [ a.sessionId, b.sessionId ].sort() ); // includes the player already present
+		expect( bItems ).toEqual( [ 'gem' ] );
 		const names = [ ...b.state.players.values() ].map( ( p ) => p.name ).sort();
 		expect( names ).toEqual( [ 'Alice', 'Bob' ] );
 		expect( b.state.items.has( 'gem' ) ).toBe( true );

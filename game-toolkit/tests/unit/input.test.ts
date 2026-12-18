@@ -19,6 +19,23 @@ describe( 'InputManager (headless)', () => {
 
 	} );
 
+	it( 'a tap shorter than one frame still registers for exactly one frame', () => {
+
+		const input = new InputManager();
+		input.setKey( 'Space', true );
+		input.setKey( 'Space', false ); // down + up before the next update (low frame rate)
+		input.update();
+		expect( input.wasPressed( 'jump' ) ).toBe( true );
+		input.endFrame(); input.update();
+		expect( input.isDown( 'jump' ) ).toBe( false );
+		expect( input.wasReleased( 'jump' ) ).toBe( true );
+		input.setVirtualButton( 'interact', true );
+		input.setVirtualButton( 'interact', false );
+		input.endFrame(); input.update();
+		expect( input.wasPressed( 'interact' ) ).toBe( true );
+
+	} );
+
 	it( 'produces a normalized move vector (W = forward = +y)', () => {
 
 		const input = new InputManager();

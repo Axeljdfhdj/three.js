@@ -1,5 +1,5 @@
 import {
-	ACESFilmicToneMapping, Clock, Color, PCFSoftShadowMap, PerspectiveCamera, Scene, SRGBColorSpace,
+	ACESFilmicToneMapping, Color, PCFShadowMap, PerspectiveCamera, Scene, SRGBColorSpace,
 	WebGLRenderer, type Camera, type ToneMapping
 } from 'three';
 import { EventBus } from './EventBus.ts';
@@ -68,7 +68,6 @@ export class Game {
 	camera: Camera;
 	readonly loop: GameLoop;
 	readonly events = new EventBus<GameEvents>();
-	readonly clock = new Clock();
 	readonly container: HTMLElement;
 
 	/** Replace to render through a post-processing composer. */
@@ -100,7 +99,8 @@ export class Game {
 		this.renderer.toneMapping = options.toneMapping ?? ACESFilmicToneMapping;
 		this.renderer.toneMappingExposure = options.toneMappingExposure ?? 1;
 		this.renderer.shadowMap.enabled = options.shadows ?? true;
-		this.renderer.shadowMap.type = PCFSoftShadowMap;
+		// PCFSoftShadowMap was removed in r18x; PCF + light.shadow.radius gives soft edges.
+		this.renderer.shadowMap.type = PCFShadowMap;
 		if ( ! options.canvas ) this.container.appendChild( this.renderer.domElement );
 		this.renderer.domElement.style.display = 'block';
 		this.renderer.domElement.style.touchAction = 'none';

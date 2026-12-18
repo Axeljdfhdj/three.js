@@ -9,18 +9,22 @@ import { EventBus } from '../core/EventBus.ts';
  * settings.events.on( 'change', ( { key, value } ) => ... );
  * ```
  */
-export class Settings<T extends Record<string, number | boolean | string>> {
+type SettingValue = number | boolean | string;
+/** `{ invertY: false }` must accept `true` later: widen literal types inferred from defaults. */
+type Widen<D> = { [ K in keyof D ]: D[ K ] extends boolean ? boolean : D[ K ] extends number ? number : D[ K ] extends string ? string : D[ K ] };
+
+export class Settings<D extends Record<string, SettingValue>, T extends Record<string, SettingValue> = Widen<D>> {
 
 	readonly events = new EventBus<{ change: { key: keyof T; value: T[ keyof T ] } }>();
 	readonly defaults: T;
 	private values: T;
 	private storageKey: string | null;
 
-	constructor( storageKey: string | null, defaults: T ) {
+	constructor( storageKey: string | null, defaults: D ) {
 
 		this.storageKey = storageKey;
-		this.defaults = { ...defaults };
-		this.values = { ...defaults };
+		this.defaults = { ...defaults } as unknown as T;
+		this.values = { ...defaults } as unknown as T;
 		if ( storageKey && typeof localStorage !== 'undefined' ) {
 
 			try {
@@ -31,7 +35,7 @@ export class Settings<T extends Record<string, number | boolean | string>> {
 					const parsed = JSON.parse( raw ) as Partial<T>;
 					for ( const k of Object.keys( defaults ) as ( keyof T )[] ) {
 
-						if ( parsed[ k ] !== undefined && typeof parsed[ k ] === typeof defaults[ k ] ) this.values[ k ] = parsed[ k ] as T[ keyof T ];
+						if ( parsed[ k ] !== undefined && typeof parsed[ k ] === typeof this.defaults[ k ] ) this.values[ k ] = parsed[ k ] as T[ keyof T ];
 
 					}
 

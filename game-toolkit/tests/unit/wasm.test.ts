@@ -234,6 +234,25 @@ describe( 'NPC (Yuka) + navmesh', () => {
 
 	} );
 
+	it( 'line-of-sight callback receives the eye and the target chest position', () => {
+
+		const ai = new AIManager();
+		const calls: [ number[], number[] ][] = [];
+		const npc = ai.add( new NPC( { position: new Vector3( 0, 0, 0 ), eyeHeight: 1.6, lineOfSight: ( from, to ) => {
+
+			calls.push( [ from.toArray(), to.toArray() ] );
+			return true;
+
+		} } ) );
+		npc.target = { position: new Vector3( 0, 0, 5 ) }; // in front (+Z)
+		ai.fixedUpdate( DT );
+		expect( npc.canSeeTarget ).toBe( true );
+		expect( calls[ 0 ][ 0 ] ).toEqual( [ 0, 1.6, 0 ] );
+		expect( calls[ 0 ][ 1 ][ 2 ] ).toBeCloseTo( 5 );
+		expect( calls[ 0 ][ 1 ][ 1 ] ).toBeCloseTo( 1.2 );
+
+	} );
+
 	it( 'critter flees from a nearby target and snaps to ground height', () => {
 
 		const ai = new AIManager();
