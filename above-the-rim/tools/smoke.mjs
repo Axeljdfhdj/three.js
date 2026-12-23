@@ -525,8 +525,8 @@ const scenarios = {
 			// Gamepads are polled once a frame, so hold and release for at least two of them.
 			const wait = async ms => {
 
-				const until = performance.now() + ms, frames = game.frames + 2;
-				while ( performance.now() < until || game.frames < frames ) await new Promise( r => setTimeout( r, 10 ) );
+				const until = window.performance.now() + ms, frames = game.frames + 2;
+				while ( window.performance.now() < until || game.frames < frames ) await new Promise( r => setTimeout( r, 10 ) );
 
 			};
 
