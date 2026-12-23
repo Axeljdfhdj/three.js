@@ -85,6 +85,7 @@ export class Player {
 		this.stats = createStats();
 		this.squeak = 0;
 		this.hot = 0;
+		this.emote = null; // { kind, t, duration }, cosmetic only
 		this.outOfGame = false;
 
 	}
