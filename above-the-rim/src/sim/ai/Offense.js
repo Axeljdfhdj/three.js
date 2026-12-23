@@ -540,7 +540,7 @@ export class Offense {
 		const contest = this.perceivedContest( p );
 		const lane = this.laneOpen( p );
 		const three = m.config.points.three, two = m.config.points.two;
-		const noise = () => rng.gauss() * lerp( 0.16, 0.03, iq );
+		const noise = () => rng.gauss() * lerp( 0.26, 0.03, iq );
 		const stuck = p.usedDribble && ! m.ball.dribbling;
 
 		const shootNow = this.shotValue( p, contest, p.speed > 2 ) + noise();

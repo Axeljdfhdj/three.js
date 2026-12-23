@@ -569,7 +569,9 @@ export function matchSetup( save, e ) {
 	const c = save.career, home = careerTeam( c.teamId );
 	if ( e.type === 'drill' ) return { type: 'drill', drill: e.drill, home, venue: 'academy' };
 	const away = careerTeam( e.opponent );
-	return { type: 'game', mode: e.mode, home, away, venue: venueFor( c, e ), awayBump: opponentBump( c, away ), periodMinutes: c.minutes, seed: streamFor( c, `game${ e.id }` ).int( 1, 1e6 ) };
+	// Pickup opponents take it easier one on one, where a newcomer has no help.
+	const ease = c.chapter === 0 ? { '1v1': 0.14, '2v2': 0.04 }[ e.mode ] || 0 : 0;
+	return { type: 'game', mode: e.mode, home, away, venue: venueFor( c, e ), awayBump: opponentBump( c, away ) - ease, periodMinutes: c.minutes, seed: streamFor( c, `game${ e.id }` ).int( 1, 1e6 ) };
 
 }
 

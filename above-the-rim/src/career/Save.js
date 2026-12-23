@@ -8,7 +8,7 @@ const KEY = 'above-the-rim';
 export const SAVE_VERSION = 1;
 
 export const DEFAULT_SETTINGS = {
-	quality: 'auto', camera: 'action', zoom: 1, shake: 1, difficulty: 'pro', timing: 'manual', minutes: 2, replays: 'highlights',
+	quality: 'auto', camera: 'action', zoom: 1, shake: 1, difficulty: 'rookie', timing: 'manual', minutes: 2, replays: 'highlights',
 	master: 0.8, effects: 0.9, crowd: 0.7, music: 0.5, meter: true, scouting: true, markers: true, touch: 'auto'
 };
 

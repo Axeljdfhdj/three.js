@@ -37,7 +37,7 @@ export const KEYS = {
 
 /** Standard gamepad button indices. */
 export const PAD = {
-	0: 'pass', 1: 'block', 2: 'shoot', 3: 'jump', 4: 'screen', 5: 'steal', 6: 'stance', 7: 'sprint', 8: 'replay', 9: 'pause', 11: 'spin', 12: 'camera'
+	0: 'pass', 1: 'block', 2: 'shoot', 3: 'jump', 4: 'screen', 5: 'steal', 6: 'stance', 7: 'sprint', 8: 'replay', 9: 'pause', 10: 'lob', 11: 'spin', 12: 'camera'
 };
 
 /** What to print on prompts for each device. */
@@ -48,13 +48,13 @@ export const PROMPTS = {
 	},
 	mouse: { shoot: 'Left button', pass: 'Right button', camera: 'Wheel to zoom, middle drag to orbit' },
 	gamepad: {
-		move: 'Left stick', shoot: 'X / Square', pass: 'A / Cross', bounce: 'LT + A', lob: 'RT + A', sprint: 'RT', stance: 'LT', jump: 'Y / Triangle', block: 'B / Circle', steal: 'RB', screen: 'LB', switchPlayer: 'A / Cross',
+		move: 'Left stick', shoot: 'X / Square', pass: 'A / Cross', bounce: 'LT + A', lob: 'Left stick click', sprint: 'RT', stance: 'LT', jump: 'Y / Triangle', block: 'B / Circle', steal: 'RB', screen: 'LB', switchPlayer: 'A / Cross',
 		crossover: 'Right stick left or right', hesitation: 'Right stick up', behind: 'Right stick down and across', between: 'Right stick up and across', spin: 'Right stick click', stepback: 'Right stick down',
 		camera: 'D-pad up', replay: 'Back', pause: 'Start'
 	},
 	touch: {
-		move: 'Left thumb', shoot: 'Shoot', pass: 'Pass', bounce: '', lob: '', sprint: 'Push past the ring', stance: 'Stance', jump: 'Jump', block: 'Block', steal: 'Steal', screen: 'Screen', switchPlayer: 'Switch',
-		crossover: 'Swipe across', hesitation: 'Swipe up', behind: 'Swipe down and across', between: 'Swipe up and across', spin: 'Tap the pad', stepback: 'Swipe down', camera: 'Camera', replay: 'Replay', pause: 'Pause'
+		move: 'Left thumb', shoot: 'Shoot', pass: 'Pass', bounce: '', lob: 'Lob', sprint: 'Push past the ring', stance: 'Stance', jump: 'Jump', block: 'Block', steal: 'Steal', screen: 'Screen', switchPlayer: 'Switch',
+		crossover: 'Swipe across', hesitation: 'Swipe up', behind: 'Swipe down and across', between: 'Swipe up and across', spin: 'Tap the pad', stepback: 'Swipe down', camera: 'Pause, Settings', replay: 'Pause, Instant replay', pause: 'Top right button'
 	}
 };
 

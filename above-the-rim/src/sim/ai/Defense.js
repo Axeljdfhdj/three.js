@@ -441,7 +441,7 @@ export class Defense {
 
 			// The fake looks like a shot. Good defenders bite less.
 			mind.contested = a;
-			const bite = lerp( 0.6, 0.14, iq * 0.6 + p.skill.defense * 0.4 ) * lerp( 0.7, 1.15, man.skill.shooting );
+			const bite = lerp( 0.7, 0.14, iq * 0.6 + p.skill.defense * 0.4 ) * lerp( 0.7, 1.15, man.skill.shooting );
 			if ( m.rng.chance( bite ) ) it.block = true;
 			return;
 
@@ -465,7 +465,7 @@ export class Defense {
 			const guess = ( a.kind === 'layup' || a.kind === 'dunk' ? a.ideal : spec.ideal ) + m.rng.gauss() * lerp( 0.13, 0.04, iq * 0.5 + p.skill.defense * 0.5 );
 			const canReach = p.body.reach + p.body.jump * 0.9 > releaseHeight( man, a.kind ) - 0.12;
 			const rim = Math.hypot( hx - v.x, v.z ) < 3;
-			let go = lerp( 0.35, 0.7, p.skill.defense ) * ( canReach ? 1 : 0.45 ) * ( rim ? 1 : 0.6 );
+			let go = lerp( 0.35, 0.7, p.skill.defense ) * ( canReach ? 1 : 0.45 ) * ( rim ? 1 : 0.6 ) * lerp( 0.65, 1.1, iq );
 			if ( dist > 1.9 ) go = 0;
 			mind.jumpAt = m.rng.chance( go ) ? Math.max( 0, guess - mineUp ) : 9;
 

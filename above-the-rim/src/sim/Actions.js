@@ -50,12 +50,14 @@ export function startShot( match, p, forcedKind = null ) {
 
 	if ( kind === 'layup' || kind === 'dunk' ) {
 
-		// Plan the run-up so the flight ends beside the ring.
-		let tx = hx - dx / d * 0.62, tz = - dz / d * 0.62;
+		// Plan the run-up so the flight ends beside the ring. A layup needs an arm's length
+		// more room: released any closer, the ball would come up into the rim from below.
+		const room = kind === 'dunk' ? 0.62 : 1.04;
+		let tx = hx - dx / d * room, tz = - dz / d * room;
 		if ( side * tx > COURT.hoopX + 0.1 ) {
 
 			tx = hx + side * 0.05;
-			tz = Math.sign( p.z || 1 ) * 0.66;
+			tz = Math.sign( p.z || 1 ) * room;
 
 		}
 
@@ -106,8 +108,9 @@ export function startShot( match, p, forcedKind = null ) {
 
 	if ( p.intent.autoRelease ) {
 
-		const skill = shotSkill( p, kind );
-		a.autoAt = a.ideal + match.rng.gauss() * timingSpread( skill ) * ( kind === 'layup' ? 1.2 : 1 );
+		// Composure is part of difficulty: a rookie opponent rushes or holds the release more often.
+		const brain = match.brains && match.brains[ p.team ], calm = p.controlled || ! brain ? 1 : 0.7 + 2.77 * Math.pow( 1 - brain.iq, 2.62 );
+		a.autoAt = a.ideal + match.rng.gauss() * timingSpread( shotSkill( p, kind ) ) * ( kind === 'layup' ? 1.2 : 1 ) * calm;
 		a.autoAt = clamp( a.autoAt, 0.2, a.ideal + 0.2 );
 
 	}
@@ -194,6 +197,14 @@ function updateShot( match, p, a ) {
 
 		if ( a.t >= a.ideal ) finishDunk( match, p, a );
 		return;
+
+	}
+
+	if ( a.kind === 'layup' && a.t > a.ideal - 0.03 ) {
+
+		// Reaching for the finish: the body checks its run instead of carrying the ball under the rim.
+		p.vx *= 0.86;
+		p.vz *= 0.86;
 
 	}
 

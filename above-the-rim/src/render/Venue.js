@@ -423,7 +423,7 @@ export class Venue {
 		if ( ! seats.length ) return;
 		const colors = [ this.home.colors.primary, this.home.colors.primary, this.home.colors.secondary, this.away.colors.primary ];
 		const crowd = new Crowd( this.group, seats, Object.assign( { colors, seed: 3 + this.crowds.length }, options ) );
-		if ( options.detail === false ) crowd.mesh.layers.set( 1 ); // left out of floor reflections
+		if ( options.reflect === false ) crowd.mesh.layers.set( 1 );
 		this.crowds.push( crowd );
 
 	}
@@ -974,8 +974,8 @@ export class Venue {
 
 		const bright = big ? 0.62 : 0.72;
 		this.addCrowd( side );
-		this.addCrowd( near, { brightness: bright } );
-		this.addCrowd( far, { detail: false, brightness: bright * 0.72 } );
+		this.addCrowd( near, { reflect: false, brightness: bright } );
+		this.addCrowd( far, { detail: false, reflect: false, brightness: bright * 0.72 } );
 
 		// Hanging cube
 		if ( big ) {

@@ -165,9 +165,17 @@ export class Match {
 
 	setUser( p ) {
 
-		if ( this.user ) this.user.controlled = false;
+		if ( this.user ) {
+
+			this.user.controlled = false;
+			this.user.assist = 1;
+
+		}
+
 		this.user = p;
-		if ( p ) p.controlled = true;
+		if ( ! p ) return;
+		p.controlled = true;
+		p.assist = 1 + ( ( this.config.leniency || 1 ) - 1 ) * 0.4;
 
 	}
 

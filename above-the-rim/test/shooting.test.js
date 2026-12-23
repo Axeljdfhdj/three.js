@@ -5,6 +5,9 @@ import { COURT, isThree } from '../src/sim/constants.js';
 import { Player } from '../src/sim/Player.js';
 import { SHOT_KINDS, canDunk, perfectWindow, planRelease, selectShot } from '../src/sim/ShotModel.js';
 import { simulateShot } from '../src/sim/BallPhysics.js';
+import { Match } from '../src/sim/Match.js';
+import { practiceConfig } from '../src/sim/Modes.js';
+import { TEAMS } from '../src/sim/Teams.js';
 import { hero } from './helpers.js';
 
 /** Make rate through the full physics for a given set-up. */
@@ -101,6 +104,96 @@ test( 'every shot kind can score', () => {
 		if ( kind === 'dunk' ) continue;
 		const d = { layup: 0.9, hook: 2.2, floater: 3.2, freethrow: 4.2, fade: 4.5, stepback: 6.9, jumper: 5 }[ kind ];
 		assert.ok( rate( { d, kind }, 200 ) > 0.75, kind );
+
+	}
+
+} );
+
+/** Plays one open shot through the ordinary controls and reports how it went. */
+function attempt( m, from, noise, drive ) {
+
+	const p = m.user;
+	m.deadBall();
+	p.stamina = 1;
+	p.place( from.x, from.z, Math.atan2( COURT.hoopX - from.x, - from.z ) );
+	m.rules.giveNow( p );
+	let release = null, kind = '', result = null;
+
+	for ( let i = 0; i < 480 && result === null; i ++ ) {
+
+		const it = p.intent, dx = COURT.hoopX - p.x, dz = - p.z, d = Math.hypot( dx, dz ), a = p.action;
+		Object.assign( it, { autoRelease: false, mx: 0, mz: 0, shoot: false, sprint: false, stance: !! from.stance } );
+
+		if ( a && a.type === 'shot' ) {
+
+			if ( release === null ) {
+
+				release = a.ideal + noise;
+				kind = a.kind;
+
+			}
+
+			it.shoot = a.t < release;
+
+		} else if ( m.ball.holder === p && release === null ) {
+
+			const push = drive.push || 0;
+			it.mx = dx / d * push;
+			it.mz = dz / d * push;
+			if ( i > 20 && d < drive.at ) it.shoot = ! p.prevIntent.shoot;
+
+		}
+
+		m.step();
+
+		for ( const e of m.events ) {
+
+			if ( e.type === 'basket' ) result = true;
+			if ( e.type === 'miss' ) result = false;
+
+		}
+
+		m.events.length = 0;
+
+	}
+
+	return { kind, made: result === true };
+
+}
+
+test( 'open shots played through the controls go in when timed well', () => {
+
+	const cases = {
+		layup: [ { x: 6, z: 0.8 }, { push: 1, at: 2.6 }, 0.9 ],
+		'layup from the baseline': [ { x: 10.6, z: 6 }, { push: 1, at: 2.6 }, 0.85 ],
+		'layup from under the basket': [ { x: 11.7, z: 0.4 }, { at: 9 }, 0.85 ],
+		'layup from behind the glass': [ { x: 13.1, z: 1.2 }, { at: 9 }, 0.7 ],
+		floater: [ { x: 5, z: 1.5 }, { push: 1, at: 5 }, 0.7 ],
+		hook: [ { x: 9.4, z: 1.5, stance: true }, { at: 9 }, 0.7 ],
+		fade: [ { x: 7.4, z: 1.5 }, { push: - 1, at: 9 }, 0.6 ],
+		jumper: [ { x: 7, z: - 2 }, { at: 9 }, 0.75 ],
+		'jumper from three': [ { x: 5.2, z: 1 }, { at: 9 }, 0.6 ]
+	};
+
+	for ( const name in cases ) {
+
+		const [ from, drive, least ] = cases[ name ];
+		const good = hero( { attrs: { ...hero().attrs, shooting: 82, finishing: 82, vertical: 45 } } );
+		const m = new Match( practiceConfig( { hero: good, team: TEAMS[ 18 ], seed: 6 } ) );
+		let perfect = 0, late = 0;
+
+		for ( let i = 0; i < 30; i ++ ) {
+
+			const shot = attempt( m, from, 0, drive );
+			assert.equal( shot.kind, name.split( ' ' )[ 0 ], name );
+			if ( shot.made ) perfect ++;
+			if ( attempt( m, from, 0.13, drive ).made ) late ++;
+
+		}
+
+		assert.ok( perfect / 30 >= least, `${ name }: ${ perfect } of 30 with perfect timing` );
+		// An open layup forgives a slow hand, everything else does not.
+		assert.ok( name.startsWith( 'layup' ) ? late <= perfect : late < perfect * 0.7, `${ name }: late releases do worse, ${ late } against ${ perfect }` );
 
 	}
 

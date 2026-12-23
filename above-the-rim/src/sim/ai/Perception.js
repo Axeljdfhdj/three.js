@@ -44,7 +44,7 @@ export class Perception {
 	delay( p ) {
 
 		const iq = this.match.brains[ p.team ].iq;
-		return lerp( 0.3, 0.1, iq ) * lerp( 1.15, 0.85, p.skill.defense );
+		return lerp( 0.38, 0.1, iq ) * lerp( 1.15, 0.85, p.skill.defense );
 
 	}
 

@@ -522,12 +522,20 @@ const scenarios = {
 
 			const pad = window.pad = { index: 0, connected: true, id: 'Test pad', axes: [ 0, 0, 0, 0 ], buttons: Array.from( { length: 17 }, () => ( { pressed: false, value: 0 } ) ) };
 			navigator.getGamepads = () => [ window.pad ];
+			// Gamepads are polled once a frame, so hold and release for at least two of them.
+			const wait = async ms => {
+
+				const until = performance.now() + ms, frames = game.frames + 2;
+				while ( performance.now() < until || game.frames < frames ) await new Promise( r => setTimeout( r, 10 ) );
+
+			};
+
 			window.tap = async ( i, ms = 160 ) => {
 
 				pad.buttons[ i ].pressed = true;
-				await new Promise( r => setTimeout( r, ms ) );
+				await wait( ms );
 				pad.buttons[ i ].pressed = false;
-				await new Promise( r => setTimeout( r, 160 ) );
+				await wait( 160 );
 
 			};
 

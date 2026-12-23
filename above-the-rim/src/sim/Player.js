@@ -67,6 +67,7 @@ export class Player {
 		this.prevIntent = { shoot: false, pass: false, jump: false, block: false, steal: false, screen: false };
 		this.action = null;
 		this.controlled = false;
+		this.assist = 1; // help sliding on defense, set for the user by difficulty
 
 		this.hand = profile.leftHanded ? 1 : - 1; // +1 left, -1 right
 		this.strongHand = this.hand;
@@ -170,7 +171,7 @@ export class Player {
 
 		if ( this.stance ) {
 
-			top = b.slide;
+			top = b.slide * this.assist;
 
 		} else {
 
