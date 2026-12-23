@@ -1,0 +1,16 @@
+{
+	"name": "above-the-rim",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"description": "A physics-first basketball game built on three.js",
+	"scripts": {
+		"start": "node tools/serve.mjs",
+		"test": "node --test test/*.test.js",
+		"test:browser": "node tools/smoke.mjs",
+		"package": "node tools/package.mjs"
+	},
+	"engines": {
+		"node": ">=20"
+	}
+}
