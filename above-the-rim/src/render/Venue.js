@@ -446,6 +446,9 @@ export class Venue {
 		}
 
 		this.stage.bakeEnvironment( s, intensity );
+		s.traverse( o => o.geometry && o.geometry.dispose() );
+		mat.dispose();
+		for ( const m of box.material ) m.dispose();
 
 	}
 
@@ -1141,6 +1144,7 @@ export class Venue {
 
 		this.floor.dispose();
 		for ( const c of this.crowds ) c.dispose();
+		for ( const h of this.hoops ) if ( h.digits ) h.digits.dispose();
 		for ( const d of this.disposables ) d.dispose();
 		this.scoreboard.dispose();
 

@@ -9,7 +9,7 @@ import { solveLaunch } from '../BallPhysics.js';
 
 export const DRILLS = {
 	shooting: { title: 'Spot shooting', attr: 'shooting', text: 'Make a shot from each lit spot. Release at the top of the meter', goals: [ 5, 8, 12 ], seconds: 60, unit: 'makes' },
-	handles: { title: 'Handle circuit', attr: 'handling', text: 'Reach each cone and use the move it calls for', goals: [ 34, 26, 20 ], lower: true, unit: 's' },
+	handles: { title: 'Handle circuit', attr: 'handling', text: 'Reach each cone and use the move it calls for', goals: [ 34, 26, 20 ], lower: true, limit: 90, unit: 's' },
 	finishing: { title: 'Finishing school', attr: 'finishing', text: 'Score with the finish shown', goals: [ 4, 6, 9 ], seconds: 75, unit: 'makes' },
 	passing: { title: 'Vision drill', attr: 'passing', text: 'Hit the lit teammate. Aim with movement, then pass', goals: [ 8, 12, 16 ], seconds: 45, opponents: 2, mates: 3, unit: 'passes' },
 	defense: { title: 'Lockdown', attr: 'defense', text: 'Stay in front. Win stops against a live ball handler', goals: [ 2, 4, 5 ], reps: 6, opponents: 1, unit: 'stops' },
@@ -75,6 +75,13 @@ class Drill extends ScriptedRules {
 
 		}
 
+		if ( this.elapsed >= this.spec.limit ) {
+
+			this.complete();
+			return;
+
+		}
+
 		this.run();
 
 	}
@@ -130,7 +137,7 @@ class ShootingDrill extends Drill {
 	inside( shot ) {
 
 		const m = this.markers[ 0 ];
-		return Math.hypot( shot.x - m.x, shot.z - m.z ) < m.radius + 0.35;
+		return !! m && Math.hypot( shot.x - m.x, shot.z - m.z ) < m.radius + 0.35;
 
 	}
 

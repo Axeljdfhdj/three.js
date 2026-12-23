@@ -245,3 +245,16 @@ for ( const id in DRILLS ) {
 	} );
 
 }
+
+test( 'a drill nobody plays still ends', () => {
+
+	for ( const id in DRILLS ) {
+
+		const m = new Match( drillConfig( { hero: hero(), team: TEAMS[ 3 ], drill: id, spec: DRILLS[ id ], seed: 8 } ) );
+		run( m, 240, () => m.rules.finished );
+		assert.ok( m.rules.finished, id );
+		assert.equal( m.rules.result.medal, 0, `${ id } gives no medal for standing still` );
+
+	}
+
+} );

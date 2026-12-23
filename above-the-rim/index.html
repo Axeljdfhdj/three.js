@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Above the Rim</title>
+	<meta name="claude:search" content="Above the Rim is an original 3D basketball game that runs in the browser. Play 1v1, 2v2, 3v3 or 5v5 against thinking opponents, shoot in the practice gym or a three-point contest, train in the academy, or take a created player from a neighborhood court to a championship. Keyboard, mouse, gamepad and touch all work.">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#071a1d">
+	<meta name="description" content="A 3D basketball game about timing, positioning and teamwork.">
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071a1d'/%3E%3Ccircle cx='16' cy='11' r='7' fill='%23ff5a36'/%3E%3Cellipse cx='16' cy='22' rx='11' ry='3.4' fill='none' stroke='%23f4efe2' stroke-width='2.4'/%3E%3C/svg%3E">
+	<link rel="stylesheet" href="css/style.css">
+	<script type="importmap">{ "imports": { "three": "../build/three.module.js" } }</script>
+</head>
+<body>
+	<canvas id="view" aria-label="Basketball court"></canvas>
+	<div id="hud" hidden></div>
+	<div id="touch" hidden></div>
+	<div id="screens"></div>
+	<div id="toasts" role="status" aria-live="polite"></div>
+	<div id="cover"><p>Above the rim</p><i></i></div>
+	<noscript><p class="fatal">Above the Rim needs JavaScript and WebGL 2.</p></noscript>
+	<script type="module" src="src/main.js"></script>
+</body>
+</html>

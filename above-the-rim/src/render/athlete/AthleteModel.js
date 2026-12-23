@@ -94,13 +94,15 @@ const FRAGMENT_PARS = /* glsl */`
 				float lid = 0.0054 * ( 1.0 - pow( abs( e.x ) / 0.0142, 2.2 ) );
 				float open = smoothstep( 0.0008, - 0.0002, abs( e.y + e.x * 0.06 ) - lid );
 				float r = length( e - vec2( 0.0, 0.0004 ) );
-				vec3 eye = mix( vec3( 0.6, 0.57, 0.55 ), vec3( 0.075, 0.036, 0.02 ), smoothstep( 0.0066, 0.0058, r ) );
+				// Whites shimmer once they are smaller than a pixel, so they settle into shadow with distance
+				float coarse = smoothstep( 0.0015, 0.005, fwidth( p.y ) );
+				vec3 eye = mix( mix( vec3( 0.6, 0.57, 0.55 ), vec3( 0.1, 0.08, 0.07 ), coarse ), vec3( 0.075, 0.036, 0.02 ), smoothstep( 0.0066, 0.0058, r ) );
 				eye = mix( eye, vec3( 0.008 ), smoothstep( 0.0032, 0.0026, r ) );
 				eye *= 0.55 + 0.45 * smoothstep( 0.0062, - 0.001, e.y );
-				eye += 0.5 * smoothstep( 0.0016, 0.0008, length( e - vec2( 0.0022 * sign( p.x ), 0.0026 ) ) );
+				eye += ( 0.5 - 0.5 * coarse ) * smoothstep( 0.0016, 0.0008, length( e - vec2( 0.0022 * sign( p.x ), 0.0026 ) ) );
 				float line = smoothstep( 0.0022, 0.0, abs( abs( e.y + e.x * 0.06 ) - lid ) ) * step( abs( e.x ), 0.0145 ) * ( e.y > 0.0 ? 0.85 : 0.35 );
 				c = mix( c * ( 1.0 - line ), eye, open );
-				if ( open > 0.5 ) rough = 0.12;
+				if ( open > 0.5 ) rough = mix( 0.12, 0.6, coarse );
 			}
 		}
 	}
@@ -114,19 +116,20 @@ const FRAGMENT_PARS = /* glsl */`
 		if ( part == 0 ) {
 			athleteSkin( p, n, c, rough, bump );
 		} else if ( part == 1 ) {
-			// Shoes: sculpted sole, contrast heel, rising side bars and laces
+			// Shoes: sculpted sole, contrast heel, side emblem and laces
 			float fx = x - 0.104;
 			float wave = 0.034 + 0.007 * smoothstep( 0.02, - 0.09, p.z ) + 0.004 * smoothstep( 0.12, 0.2, p.z );
 			c = uShoe;
 			rough = 0.55;
 			float knit = sin( p.z * 620.0 ) * sin( p.y * 620.0 );
 			c *= 0.96 + 0.04 * knit;
-			float slant = p.z + p.y * 0.85;
-			float bars = band( fract( slant * 21.0 ), 0.0, 0.5, 0.06 ) * band( slant, 0.02, 0.163, 0.002 ) * band( p.y, 0.048, 0.118 - p.z * 0.35, 0.002 ) * smoothstep( 0.45, 0.6, abs( n.x ) );
-			c = mix( c, uShoeAccent, max( bars, smoothstep( - 0.068, - 0.074, p.z ) * step( 0.05, p.y ) ) );
+			// Tilted hoop on both sides, the same rim as the title
+			vec2 hq = vec2( p.z - 0.052, p.y - 0.076 );
+			hq = vec2( hq.x * 0.94 - hq.y * 0.34, hq.x * 0.34 + hq.y * 0.94 );
+			float hoop = band( length( hq / vec2( 0.066, 0.025 ) ), 0.66, 1.0, 0.06 ) * smoothstep( 0.4, 0.55, abs( n.x ) );
+			c = mix( c, uShoeAccent, max( hoop, smoothstep( - 0.068, - 0.074, p.z ) * step( 0.05, p.y ) ) );
 			float lace = step( abs( fx ), 0.02 ) * band( p.z, 0.008, 0.108, 0.002 ) * step( 0.06, p.y ) * smoothstep( 0.2, 0.5, n.y + n.z * 0.4 );
 			c = mix( c, mix( uShoe * 0.35, uSole, step( 0.42, fract( ( p.z - p.y * 0.3 ) * 72.0 ) ) ), lace );
-			c = mix( c, uShoe * 0.45, smoothstep( 0.112, 0.104, length( vec2( fx * 2.0, p.z - 0.21 ) ) + 0.045 ) * 0.0 );
 			if ( p.y > 0.186 ) c = uShoeAccent;
 			if ( p.y < wave ) { c = uSole * ( 0.9 + 0.1 * step( 0.5, fract( p.z * 60.0 ) ) * step( p.y, 0.014 ) ); if ( p.y < 0.006 ) c = uShoeAccent * 0.8; rough = 0.6; }
 			c *= 0.55 + 0.45 * smoothstep( 0.0, 0.003, abs( p.y - wave ) );

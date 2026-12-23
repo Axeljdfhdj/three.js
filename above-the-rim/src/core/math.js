@@ -125,6 +125,21 @@ export class Random {
 
 	}
 
+	/** Shuffles in place. */
+	shuffle( list ) {
+
+		for ( let i = list.length - 1; i > 0; i -- ) {
+
+			const j = Math.floor( this.next() * ( i + 1 ) ), t = list[ i ];
+			list[ i ] = list[ j ];
+			list[ j ] = t;
+
+		}
+
+		return list;
+
+	}
+
 	pick( list ) {
 
 		return list[ Math.floor( this.next() * list.length ) ];

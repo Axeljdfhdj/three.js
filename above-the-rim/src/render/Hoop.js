@@ -1,5 +1,5 @@
 import {
-	BoxGeometry, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial,
+	BoxGeometry, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
 	PlaneGeometry, Quaternion, TorusGeometry, Vector2, Vector3
 } from 'three';
 import { BALL, BOARD, RIM } from '../sim/constants.js';
@@ -345,13 +345,25 @@ export class Hoop {
 
 			add( new BoxGeometry( 0.1, 0.55, 0.62 ), steel, 12.93, 3.36, 0 );
 			// Shot clock housing above the board
-			this.clock = add( new BoxGeometry( 0.12, 0.42, 0.62 ), new MeshStandardMaterial( { color: 0x0b0f11, roughness: 0.5 } ), 12.96, 4.34, 0 );
+			add( new BoxGeometry( 0.12, 0.42, 0.62 ), new MeshStandardMaterial( { color: 0x0b0f11, roughness: 0.5 } ), 12.96, 4.34, 0 );
 
 		}
 
-		if ( style !== 'arena' ) {
+		this.digits = null;
+		this.digitsText = '';
 
-			this.clock = null;
+		if ( style === 'arena' ) {
+
+			this.digits = canvasTexture( 192, 128, () => {} );
+			for ( const s of [ - 1, 1 ] ) {
+
+				const face = add( new PlaneGeometry( 0.56, 0.37 ), new MeshBasicMaterial( { map: this.digits } ), 12.96 + s * 0.062, 4.34, 0 );
+				face.rotation.y = s * Math.PI / 2;
+				face.castShadow = false;
+
+			}
+
+			this.setClock( '' );
 
 		}
 
@@ -394,6 +406,23 @@ export class Hoop {
 		}
 
 		this.net.step( dt, this.balls );
+
+	}
+
+	/** Shot clock digits on arena units. */
+	setClock( text, urgent = false ) {
+
+		if ( ! this.digits || text + urgent === this.digitsText ) return;
+		this.digitsText = text + urgent;
+		const c = this.digits.image, g = c.getContext( '2d' );
+		g.fillStyle = '#05090a';
+		g.fillRect( 0, 0, c.width, c.height );
+		g.fillStyle = urgent ? '#ff5a4a' : '#ffb347';
+		g.font = '900 124px "Big Shoulders Display", "Arial Narrow", sans-serif';
+		g.textAlign = 'center';
+		g.textBaseline = 'middle';
+		g.fillText( text, c.width / 2, c.height / 2 + 8 );
+		this.digits.needsUpdate = true;
 
 	}
 

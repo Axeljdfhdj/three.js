@@ -1,6 +1,7 @@
 import { Mesh, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { clamp, clamp01, lerp } from '../core/math.js';
 import { BALL } from '../sim/constants.js';
+import { deriveBody } from '../sim/Attributes.js';
 import { choosePassTarget } from '../sim/Actions.js';
 import { Stage } from './Stage.js';
 import { Venue } from './Venue.js';
@@ -107,16 +108,14 @@ export class GameView {
 		const lod = this.stage.quality.lod ? 2 : 1;
 		const kits = pickKits( match.teams[ 0 ], match.teams[ 1 ] || match.teams[ 0 ] );
 		this.kits = kits;
-		const pattern = [ home, away ].map( t => ( t.seed || 0 ) % 5 );
+		const pattern = [ home, away ].map( t => t.pattern !== undefined ? t.pattern : ( t.seed || 0 ) % 5 );
 		if ( pattern[ 0 ] === pattern[ 1 ] ) pattern[ 1 ] = ( pattern[ 1 ] + 2 ) % 5;
+		this.dress = { lod, pattern, info: [ home, away ] };
 
 		this.athletes = match.players.map( p => {
 
-			const info = [ home, away ][ p.team ];
-			const model = new AthleteModel( p.profile, { nick: info.nick, abbr: info.abbr, name: info.name }, kits[ p.team ], { lod, pattern: pattern[ p.team ] } );
-			const animator = new Animator( p, model.shape );
-			this.scene.add( model.mesh );
-			return { player: p, model, animator };
+			const model = this.buildModel( p, lod );
+			return { player: p, model, animator: new Animator( p, model.shape ) };
 
 		} );
 
@@ -130,6 +129,29 @@ export class GameView {
 		this.rig.cut();
 		this.time = 0;
 		this.sample( 1, 1 );
+
+	}
+
+	buildModel( p, lod ) {
+
+		const info = this.dress.info[ p.team ];
+		const model = new AthleteModel( p.profile, { nick: info.nick, abbr: info.abbr, name: info.name }, this.kits[ p.team ], { lod, pattern: this.dress.pattern[ p.team ] } );
+		this.scene.add( model.mesh );
+		return model;
+
+	}
+
+	/** Rebuilds one athlete after their profile changed, for the creator. */
+	redress( index, { kit, pattern, lod = this.dress.lod, name } = {} ) {
+
+		const a = this.athletes[ index ], p = a.player;
+		if ( kit ) this.kits[ p.team ] = kit;
+		if ( pattern !== undefined ) this.dress.pattern[ p.team ] = pattern;
+		if ( name ) this.dress.info[ p.team ] = Object.assign( {}, this.dress.info[ p.team ], { nick: name } );
+		p.body = deriveBody( p.profile );
+		a.model.dispose();
+		a.model = this.buildModel( p, lod );
+		a.animator = new Animator( p, a.model.shape );
 
 	}
 

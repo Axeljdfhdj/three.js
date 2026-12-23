@@ -151,7 +151,7 @@ export function concreteTexture( size = 512, tone = 0.62 ) {
 	return dataTexture( size, size, ( u, v, c ) => {
 
 		const n = tileFbm( u * 5, v * 5, 5, 5, 19, 5 ), g = tileNoise( u * 160, v * 160, 160, 160, 23 );
-		const s = tone + ( n - 0.5 ) * 0.22 + ( g - 0.5 ) * 0.05;
+		const s = tone + ( n - 0.5 ) * 0.07 + ( g - 0.5 ) * 0.035;
 		c[ 0 ] = s;
 		c[ 1 ] = s * 0.99;
 		c[ 2 ] = s * 0.97;
